@@ -49,6 +49,8 @@ jobs:
 
     - name: Checkout sources
       uses: actions/checkout@v7
+      with:
+        submodules: true
 
     - name: Lint
       run: |
@@ -60,11 +62,11 @@ jobs:
         cargo build --verbose --profile=${{env.BUILD_TYPE}} --all
         #cargo build --verbose --profile=${{env.BUILD_TYPE}} --tests
 
-    - name: Checkout test data
-      uses: actions/checkout@v7
-      with:
-        repository: ralovich/u3d-db
-        path: u3d-db
+    # - name: Checkout test data
+    #   uses: actions/checkout@v7
+    #   with:
+    #     repository: ralovich/u3d-db
+    #     path: u3d-db
 
     - name: Run whitebox tests
       run: |
@@ -73,38 +75,38 @@ jobs:
     - name: Run blackbox tests
       if: runner.os != 'Windows'
       run: |
-        cd u3d-db/u3ds
-        echo "RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../testdata/list_all.txt time ../../testdata/u3d_describe_mt"
-        RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../testdata/list_all.txt time ../../testdata/u3d_describe_mt
+        cd testdata/u3d-db/u3ds
+        echo "RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../list_all.txt time ../../u3d_describe_mt"
+        RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../list_all.txt time ../../u3d_describe_mt
         #echo "du -d 1 -h"
         #du -d 1 -h
-        cd ../..
+        cd ../../..
 
     - name: Run blackbox tests Windows
       if: runner.os == 'Windows'
       run: |
-        cd u3d-db/u3ds
-        echo "RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../testdata/list_all.txt time ../../testdata/u3d_describe_mt"
+        cd testdata/u3d-db/u3ds
+        echo "RUST_LOG=debug RUST_BACKTRACE=1 DESCRIBE=../../../target/${{env.BUILD_TYPE}}/u3d-describe INPUT=../../list_all.txt time ../../u3d_describe_mt"
         $env:RUST_LOG="debug";
         $env:RUST_BACKTRACE="1";
-        $env:DESCRIBE="../../target/${{env.BUILD_TYPE}}/u3d-describe";
-        $env:INPUT="../../testdata/list_all.txt";
-        python3 ../../testdata/u3d_describe_mt
-        cd ../..
+        $env:DESCRIBE="../../../target/${{env.BUILD_TYPE}}/u3d-describe";
+        $env:INPUT="../../list_all.txt";
+        python3 ../../u3d_describe_mt
+        cd ../../..
         #Get-ChildItem -Recurse target
 
     - name: No bb t regressions
       if: runner.os != 'Windows'
       run: |
-        echo "colordiff -u testdata/expected_all.txt u3d-db/u3ds/review_summary_u3d.txt"
-        colordiff -u testdata/expected_all.txt u3d-db/u3ds/review_summary_u3d.txt
+        echo "colordiff -u testdata/expected_all.txt testdata/u3d-db/u3ds/review_summary_u3d.txt"
+        colordiff -u testdata/expected_all.txt testdata/u3d-db/u3ds/review_summary_u3d.txt
 
     - name: No bb t regressions Windows
       if: runner.os == 'Windows'
       shell: cmd
       run: |
-        echo "fc /l testdata\expected_all.txt u3d-db\u3ds\review_summary_u3d.txt"
-        fc /l testdata\expected_all.txt u3d-db\u3ds\review_summary_u3d.txt
+        echo "fc /l testdata\expected_all.txt testdata\u3d-db\u3ds\review_summary_u3d.txt"
+        fc /l testdata\expected_all.txt testdata\u3d-db\u3ds\review_summary_u3d.txt
 
     - name: Archive u3d_tools
       uses: actions/upload-artifact@v7

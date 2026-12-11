@@ -1,0 +1,3 @@
+[submodule "testdata/u3d-db"]
+	path = testdata/u3d-db
+	url = https://github.com/ralovich/u3d-db
